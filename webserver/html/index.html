@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--
+  Deliberately trivial login page for the lab. The form POSTs to /login over
+  whatever scheme you loaded the page with (http:// = cleartext). Point a
+  poisoned victim's curl/browser at it and sniff the POST on the attacker.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lab Login</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 22rem; margin: 4rem auto; }
+    input { display:block; width:100%; margin:.4rem 0; padding:.5rem; box-sizing:border-box; }
+    button { padding:.5rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Lab Portal</h1>
+  <p>Sign in (test credentials only — this is a sandbox).</p>
+  <form action="/login" method="post">
+    <input name="username" placeholder="username" autocomplete="off">
+    <input name="password" type="password" placeholder="password" autocomplete="off">
+    <button type="submit">Log in</button>
+  </form>
+</body>
+</html>
