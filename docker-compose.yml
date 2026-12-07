@@ -1,0 +1,107 @@
+# =============================================================================
+#  ARP / DNS poisoning + SSL-stripping LAB  —  docker compose
+# -----------------------------------------------------------------------------
+#  Authorized coursework (TU/e "Lab on computer security").
+#
+#  This file spins up a SELF-CONTAINED layer-2 segment on a private Docker
+#  bridge. Everything (attacker, victims, web server) lives on one subnet so
+#  that ARP spoofing between the containers behaves like a real LAN. Nothing
+#  here needs — or touches — your real Wi-Fi / the internet.
+#
+#  Layout (subnet 10.10.10.0/24):
+#     attacker   10.10.10.10   <- you drop your Scapy script here
+#     victim1    10.10.10.21
+#     victim2    10.10.10.22
+#     webserver  10.10.10.30   <- plain HTTP + self-signed HTTPS login page
+#     gateway    10.10.10.1    <- the Docker bridge itself (the "router")
+#
+#  Bring it up:   docker compose up -d --build
+#  Enter attacker: docker compose exec attacker bash
+#  Tear it down:  docker compose down
+# =============================================================================
+
+name: arp-lab
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # ATTACKER  — your workbench. Python + Scapy + packet tools.
+  # NET_ADMIN + NET_RAW let it craft/sniff raw frames and flip ip_forward.
+  # Your ./src folder is mounted at /lab so you can edit the script on your
+  # Mac and run it instantly inside the container (no rebuild needed).
+  # ---------------------------------------------------------------------------
+  attacker:
+    build:
+      context: .
+      dockerfile: attacker/Dockerfile
+    container_name: arp-attacker
+    hostname: attacker
+    cap_add:
+      - NET_ADMIN   # change interfaces, enable IP forwarding, set ARP
+      - NET_RAW     # open raw/AF_PACKET sockets (Scapy sniff + send)
+    volumes:
+      - ./src:/lab  # <-- put your scapy code here; live-edited from the host
+    networks:
+      lab:
+        ipv4_address: 10.10.10.10
+    # Keep the container alive so you can exec into it whenever you want.
+    command: ["sleep", "infinity"]
+    # tty/stdin so an interactive shell behaves normally.
+    tty: true
+    stdin_open: true
+
+  # ---------------------------------------------------------------------------
+  # VICTIM 1 & 2 — ordinary hosts. They have curl/ping/tcpdump so you can
+  # generate traffic and watch their ARP tables get poisoned.
+  # Copy a block and bump the IP/name to add victim3, victim4, ...
+  # ---------------------------------------------------------------------------
+  victim1:
+    build: ./victim
+    container_name: arp-victim1
+    hostname: victim1
+    networks:
+      lab:
+        ipv4_address: 10.10.10.21
+    command: ["sleep", "infinity"]
+
+  victim2:
+    build: ./victim
+    container_name: arp-victim2
+    hostname: victim2
+    networks:
+      lab:
+        ipv4_address: 10.10.10.22
+    command: ["sleep", "infinity"]
+
+  # ---------------------------------------------------------------------------
+  # WEBSERVER — a realistic target for DNS spoofing + SSL stripping.
+  # Serves a login form over plain HTTP (:80) and the same form over
+  # self-signed HTTPS (:443). Credentials posted over HTTP travel in the
+  # clear, so your sniffer can grab them once a victim is poisoned.
+  # ---------------------------------------------------------------------------
+  webserver:
+    build: ./webserver
+    container_name: arp-webserver
+    hostname: webserver
+    networks:
+      lab:
+        ipv4_address: 10.10.10.30
+    # Optional: expose the site to your Mac's browser for a sanity check.
+    # Uncomment to reach it at http://localhost:8080 / https://localhost:8443
+    # ports:
+    #   - "8080:80"
+    #   - "8443:443"
+
+# -----------------------------------------------------------------------------
+# The isolated lab network. "internal: true" would cut ALL outside access;
+# we leave it off so the images can build (apt/apk need the internet ONCE).
+# After the build the attack itself never leaves this bridge.
+# -----------------------------------------------------------------------------
+networks:
+  lab:
+    name: arp-lab-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+          gateway: 10.10.10.1
