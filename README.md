@@ -1,26 +1,15 @@
-# Lab on Offensive Security: Default Project
+# ARP / DNS poisoning + SSL-stripping
+## Lab on Offensive Security: Default Project
 
-A Scapy fully-fledged poisoning/spoofing tool for ARP and DNS with SSL stripping capabilities.
+- A Scapy fully-fledged poisoning/spoofing tool for ARP and DNS with SSL stripping capabilities.
+- A small, self-contained Docker lab for developing and testing this tool. Everything runs on one private Docker bridge, so the attack never touches your real network or the internet.
 
-basic features:
+<!-- basic features:
 - "plug-and-play" fully automated implementation
 - Code adapts to several scenarios (e.g. different IPs, number of hosts)
 - Different operational modes (e.g. silent vs "all out")
-- Minimal but usable manual/documentation present
+- Minimal but usable manual/documentation present -->
 
-## Run
-
-```powershell
-uv sync
-uv run main.py
-```
-
-# ARP / DNS poisoning + SSL-stripping lab
-
-A small, self-contained Docker lab for developing and testing a Scapy-based
-ARP/DNS poisoning + SSL-stripping tool — built for the TU/e *Lab on computer
-security* coursework. Everything runs on one private Docker bridge, so the
-attack never touches your real network or the internet.
 
 > **Scope / ethics.** This is an isolated sandbox for authorized coursework.
 > Only ever run the attack against the containers in this lab, never against a
@@ -40,8 +29,7 @@ Subnet: `10.10.10.0/24` on bridge `arp-lab-net`.
 
 ## Requirements
 
-- Docker Desktop (Compose v2). On a MacBook Air this is far lighter than a VM —
-  the containers are tiny and share the host kernel.
+- Docker Desktop (Compose v2).
 
 ## Bring it up
 
