@@ -31,7 +31,9 @@ services:
   # Mac and run it instantly inside the container (no rebuild needed).
   # ---------------------------------------------------------------------------
   attacker:
-    build: ./attacker
+    build:
+      context: .
+      dockerfile: attacker/Dockerfile
     container_name: arp-attacker
     hostname: attacker
     cap_add:

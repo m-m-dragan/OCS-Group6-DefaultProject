@@ -30,11 +30,15 @@ Subnet: `10.10.10.0/24` on bridge `arp-lab-net`.
 ## Requirements
 
 - Docker Desktop (Compose v2).
+- Setup local Python environment with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+```
 
 ## Bring it up
 
 ```bash
-cd arp-lab
 docker compose up -d --build     # first run builds the images (needs internet once)
 docker compose ps                # all four should be "running"
 ```
@@ -48,7 +52,7 @@ docker compose exec attacker bash
 Quick sanity check that Scapy + the segment work (lists every host's real MAC):
 
 ```bash
-docker compose exec attacker python3 /lab/sanity_check.py
+docker compose exec attacker uv run --project /app --locked python /lab/sanity_check.py
 ```
 
 ## Your workflow
@@ -58,8 +62,7 @@ script on your Mac in your editor; run it in the container with no rebuild:
 
 ```bash
 docker compose exec attacker bash
-cd /lab
-python3 my_arp_poison.py
+uv run --project /app --locked python /lab/my_arp_poison.py
 ```
 
 ## Verifying the attack worked

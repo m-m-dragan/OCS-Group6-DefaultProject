@@ -3,6 +3,12 @@
 # -----------------------------------------------------------------------------
 FROM python:3.12-slim
 
+COPY --from=ghcr.io/astral-sh/uv:0.9.2 /uv /uvx /bin/
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project
+
 # Packet / network tooling:
 #   tcpdump      - sniff & verify on the wire
 #   iproute2     - `ip neigh` (modern ARP table), `ip addr`
@@ -22,9 +28,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
         tcpflow \
     && rm -rf /var/lib/apt/lists/*
-
-# Scapy for crafting/sniffing frames from Python.
-RUN pip install --no-cache-dir scapy
 
 # Your code lives here (mounted from ./src on the host).
 WORKDIR /lab
